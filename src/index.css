@@ -1,0 +1,18 @@
+@import "tailwindcss";
+
+@theme {
+  --color-creme: #f8f4ec;
+  --color-tinte: #1f2420;
+  --color-tanne: #2f4f3a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--color-creme);
+  color: var(--color-tinte);
+}

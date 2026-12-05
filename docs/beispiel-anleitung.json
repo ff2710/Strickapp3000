@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": 1,
+  "id": "beispiel-stulpen",
+  "title": "Beispiel-Stulpen",
+  "designer": "Erfundenes Beispiel zum Testen",
+  "craft": "knit",
+  "language": "de",
+  "sizes": ["S", "M", "L"],
+  "colors": [
+    { "id": "main", "label": "Hauptfarbe" },
+    { "id": "contrast", "label": "Streifenfarbe" }
+  ],
+  "overview": {
+    "summary": "Einfache Armstulpen in Runden mit Rippenbündchen, Streifen und Abnahmen zum Handgelenk. Erfundene Anleitung zum Testen der App.",
+    "measurements": [
+      { "label": "Umfang am Bündchen", "unit": "cm", "values": "25 27 29" },
+      { "label": "Umfang an der weitesten Stelle", "unit": "cm", "values": "29 32 34" },
+      { "label": "Länge", "unit": "cm", "values": "26 28 30" }
+    ],
+    "fit": { "label": "Passt zu Unterarm-Umfang", "unit": "cm", "values": "22-25 (25-28) 28-31" },
+    "gauge": "22 Maschen x 30 Reihen glatt rechts auf Nadel 4 mm = 10 x 10 cm",
+    "needles": ["Nadelspiel 3,5 mm", "Nadelspiel 4 mm"],
+    "materials": [
+      { "color": "main", "label": "Hauptfarbe", "yarn": "Beispielgarn (50 g = 120 m)", "unit": "g", "values": "50 (60) 70" },
+      { "color": "contrast", "label": "Streifenfarbe", "yarn": "Beispielgarn (50 g = 120 m)", "unit": "g", "values": "10 10 (20)" }
+    ],
+    "notes": [
+      { "title": "Hinweis", "text": "Diese Anleitung ist erfunden und dient nur zum Testen. Es wird zweimal gestrickt, einmal je Stulpe." }
+    ]
+  },
+  "sections": [
+    {
+      "id": "cuff",
+      "title": "Stulpe",
+      "times": 2,
+      "timesLabels": ["Stulpe 1", "Stulpe 2"],
+      "steps": [
+        {
+          "id": "c-cast-on",
+          "kind": "instruction",
+          "title": "Anschlag",
+          "text": "Schlage {castOn} M mit dem Nadelspiel 3,5 mm in der Hauptfarbe an und schließe zur Runde. Platziere einen Markierer am Rundenbeginn.",
+          "values": { "castOn": "56 (60) 64" },
+          "check": { "stitches": "56 (60) 64" }
+        },
+        {
+          "id": "c-rib",
+          "kind": "rounds",
+          "title": "Bündchen",
+          "count": "10 (12) 12",
+          "color": "main",
+          "text": "Stricke {count} Runden im Rippenmuster (1 re, 1 li) in der Hauptfarbe."
+        },
+        {
+          "id": "c-switch",
+          "kind": "instruction",
+          "title": "Nadelwechsel",
+          "text": "Wechsle zum Nadelspiel 4 mm und stricke 1 Runde re, dabei gleichmäßig {inc} M zunehmen.",
+          "values": { "inc": "8 (10) 10" },
+          "countsAsRound": true,
+          "check": { "stitches": "64 (70) 74" }
+        },
+        {
+          "id": "c-stripes",
+          "kind": "cycle",
+          "title": "Streifen",
+          "intro": "Stricke das Streifenmuster:",
+          "rounds": [
+            { "label": "Runde 1", "color": "main", "text": "Stricke 1 Runde re in der Hauptfarbe." },
+            { "label": "Runde 2", "color": "main", "text": "Stricke 1 Runde re in der Hauptfarbe." },
+            { "label": "Runde 3", "color": "main", "text": "Stricke 1 Runde re in der Hauptfarbe." },
+            { "label": "Runde 4", "color": "contrast", "text": "Stricke 1 Runde re in der Streifenfarbe." }
+          ],
+          "repeat": "4 (5) 5"
+        },
+        {
+          "id": "c-length",
+          "kind": "openEnded",
+          "title": "Länge",
+          "text": "Stricke glatt rechts in der Hauptfarbe, bis die Stulpe {length} cm misst, dabei in jeder {every}. Runde 2 M zusammenstricken, insgesamt {times} Mal.",
+          "values": { "length": "24 (26) 28", "every": "12 (10) 10", "times": "3 (4) 4" },
+          "untilCm": "24 (26) 28",
+          "reminders": [{ "label": "Abnahme", "everyRounds": "12 (10) 10", "times": "3 (4) 4" }],
+          "check": { "stitches": "58 (62) 66" }
+        },
+        {
+          "id": "c-top-rib",
+          "kind": "rounds",
+          "title": "Bündchen",
+          "count": 6,
+          "color": "main",
+          "text": "Stricke 6 Runden im Rippenmuster (1 re, 1 li) in der Hauptfarbe."
+        },
+        {
+          "id": "c-bind-off",
+          "kind": "instruction",
+          "title": "Abketten",
+          "text": "Kette alle M locker im Muster ab."
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Fertigstellung",
+      "steps": [
+        { "id": "f-weave-in", "kind": "instruction", "title": "Fertigstellung", "text": "Vernähe alle Fäden." }
+      ]
+    }
+  ],
+  "open": [
+    { "id": "example", "text": "Beispiel für einen Hinweis: Ob die erste Abnahme in Runde 12 oder erst nach 12 Runden erfolgt, steht nicht eindeutig in der Anleitung." }
+  ]
+}

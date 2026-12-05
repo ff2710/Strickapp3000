@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# privat, nie ins öffentliche Repo: echte Anleitungen und PDFs zum Testen
+local/
+*.pdf
+_to_delete/
