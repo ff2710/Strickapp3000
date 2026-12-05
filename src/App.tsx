@@ -1,22 +1,25 @@
 import { useEffect } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import BottomNav from "./components/BottomNav";
 import { NotFound } from "./components/ui";
 import AnleitungenScreen from "./screens/AnleitungenScreen";
 import NeueAnleitungScreen from "./screens/NeueAnleitungScreen";
 import { AnleitungWaehlen, Groessenwahl, NeuUeberblick } from "./screens/NeuesProjektScreens";
 import ProjekteScreen from "./screens/ProjekteScreen";
-import { ProjektUeberblick, SchrittScreen } from "./screens/ProjektScreens";
+import { ProjektUeberblick } from "./screens/ProjektScreens";
+import SchrittScreen from "./screens/SchrittScreen";
 import ZaehlerScreen from "./screens/ZaehlerScreen";
 
 export default function App() {
   const { pathname } = useLocation();
+  // Beim Stricken gehört der Platz unten den Zählknöpfen.
+  const knitting = useMatch("/projekt/:projectId");
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
   return (
-    <div className="min-h-full pb-[calc(3.5rem+env(safe-area-inset-bottom))]">
+    <div className={knitting ? "h-full" : "min-h-full pb-[calc(3.5rem+env(safe-area-inset-bottom))]"}>
       <Routes>
         <Route path="/" element={<ProjekteScreen />} />
         <Route path="/anleitungen" element={<AnleitungenScreen />} />
@@ -29,7 +32,7 @@ export default function App() {
         <Route path="/zaehler" element={<ZaehlerScreen />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-      <BottomNav />
+      {!knitting && <BottomNav />}
     </div>
   );
 }

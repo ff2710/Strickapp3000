@@ -19,7 +19,7 @@ export function Screen({
 }) {
   const navigate = useNavigate();
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-8">
+    <main className="mx-auto max-w-md space-y-4 p-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-8">
       {back && (
         <button className="-ml-2 min-h-14 px-2 text-lg text-tanne" onClick={() => (typeof back === "string" ? navigate(back) : navigate(-1))}>
           ‹ Zurück

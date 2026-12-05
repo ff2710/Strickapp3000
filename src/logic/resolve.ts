@@ -1,4 +1,4 @@
-import type { Pattern, Step, Value } from "../schema";
+import type { Step, Value } from "../schema";
 import { toNumber, valueForSize } from "./values";
 
 export const PLACEHOLDER = /\{([^{}]*)\}/g;
@@ -90,21 +90,4 @@ export function resolveStep(step: Step, sizes: string[], size: string): Resolved
         })),
       };
   }
-}
-
-export interface StepPosition {
-  sectionIndex: number;
-  run: number;
-  step: ResolvedStep;
-}
-
-/** Erster Schritt, der für diese Größe sichtbar ist. */
-export function firstStep(pattern: Pattern, size: string): StepPosition | null {
-  for (const [sectionIndex, section] of pattern.sections.entries()) {
-    for (const step of section.steps) {
-      const resolved = resolveStep(step, pattern.sizes, size);
-      if (resolved) return { sectionIndex, run: 0, step: resolved };
-    }
-  }
-  return null;
 }

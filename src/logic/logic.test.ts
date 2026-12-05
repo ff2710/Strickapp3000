@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import exampleText from "../../docs/beispiel-anleitung.json?raw";
 import { importPattern } from "./import";
-import { firstStep, resolveStep } from "./resolve";
+import { resolveStep } from "./resolve";
 import { checkPattern, WRONG_VERSION } from "./validate";
 import { splitSeries, valueForSize, valueProblem } from "./values";
 
@@ -152,10 +152,6 @@ describe("Schritt für Größe auflösen", () => {
     expect(resolveStep(step, sizes, "S")).toBeNull();
     expect(resolveStep({ ...step, count: null }, sizes, "M")).toBeNull();
     expect(resolveStep(step, sizes, "M")?.text).toBe("2");
-  });
-
-  it("findet den ersten Schritt", () => {
-    expect(firstStep(example(), "S")?.step.id).toBe("c-cast-on");
   });
 });
 

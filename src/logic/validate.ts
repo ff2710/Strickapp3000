@@ -1,7 +1,8 @@
 // Prüft eine Anleitung. Alle Meldungen sind für Caro bestimmt: deutsch, mit Ort, kurz.
 import type { z } from "zod";
 import { patternSchema, SCHEMA_VERSION, type Pattern, type Step, type Value } from "../schema";
-import { firstStep, PLACEHOLDER } from "./resolve";
+import { planSteps } from "./progress";
+import { PLACEHOLDER } from "./resolve";
 import { isWholeNumber, toNumber, valueForSize, valueProblem } from "./values";
 
 export type CheckResult = { ok: true; pattern: Pattern } | { ok: false; errors: string[] };
@@ -111,7 +112,7 @@ function checkContent(pattern: Pattern): string[] {
 
   if (errors.length === 0) {
     for (const size of sizes) {
-      if (!firstStep(pattern, size)) errors.push(`Für Größe ${size} gibt es keinen Schritt`);
+      if (planSteps(pattern, size).length === 0) errors.push(`Für Größe ${size} gibt es keinen Schritt`);
     }
   }
 
