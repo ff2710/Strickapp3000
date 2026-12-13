@@ -47,9 +47,7 @@ Eine mobile Web-App (iPhone, als Homescreen-App), die Strickanleitungen interakt
 
 **Soll (Phase 5):** Streifen-Anzeige als Hinweis (manuell korrigierbar).
 
-**Zurückgestellt:** Bilder an Schritten. Das Format hat dafür kein Feld, und Claude kann Bilder aus einem PDF nicht zuverlässig als Text mitliefern. Vorher muss entschieden werden, woher die Bilder kommen.
-
-**Bewusst nicht dabei:** Stoppuhr/Zeiterfassung, Notizen, +5-Taste, Antippen-zum-Erklären von Abkürzungen, Dark Mode, Accounts, Cloud-Sync, Garnverwaltung, Community. Nicht ungefragt nachrüsten.
+**Bewusst nicht dabei:** Bilder an Schritten (das Format hat dafür kein Feld), Stoppuhr/Zeiterfassung, Notizen, +5-Taste, Antippen-zum-Erklären von Abkürzungen, Dark Mode, Accounts, Cloud-Sync, Garnverwaltung, Community. Nicht ungefragt nachrüsten.
 
 ## 4. Technik
 
