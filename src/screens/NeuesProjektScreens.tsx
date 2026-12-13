@@ -19,7 +19,9 @@ export function AnleitungWaehlen() {
     <Screen title="Neues Projekt" back>
       {patterns.length === 0 ? (
         <>
-          <p className="text-lg">Dafür brauchst du zuerst eine Anleitung.</p>
+          <p className="text-lg">
+            Dafür brauchst du zuerst eine Anleitung. Lass dein PDF von Claude umwandeln und füge den Text ein.
+          </p>
           <Link to="/neu/text-einfuegen" className={primary}>
             Neue Anleitung
           </Link>

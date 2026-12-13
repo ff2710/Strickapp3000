@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { NotFound, primary, ProgressBar, secondary, Sheet, SheetGroup, sheetRow, TopBar } from "../components/ui";
 import { useDraft } from "../draft";
 import { isUnstarted } from "../logic/navigation";
+import { stripeAt } from "../logic/stripes";
+import WakeLockSwitch, { useWakeLock } from "../components/WakeLockSwitch";
 import { checkBefore, locate, percent, planSteps, reminders } from "../logic/progress";
 import { trySave, useStore } from "../store";
 import { useProject } from "./ProjektScreens";
@@ -26,6 +28,9 @@ export default function SchrittScreen() {
   const finishStep = useStore((s) => s.finishStep);
   const jumpToSection = useStore((s) => s.jumpToSection);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [stripeOpen, setStripeOpen] = useState(false);
+  useWakeLock();
+  const shiftStripe = useStore((s) => s.shiftStripe);
   const [saveError, setSaveError] = useState(false);
   const adopt = useDraft((s) => s.adopt);
   // Solange nichts gestrickt ist, gehört dieses Projekt zur Größenwahl darunter.
@@ -41,6 +46,13 @@ export default function SchrittScreen() {
   const { step, sectionIndex, run } = plan[index];
   const section = pattern.sections[sectionIndex];
   const done = percent(plan, project.cursor, project.done);
+  const stripe = project.done
+    ? null
+    : stripeAt(pattern, plan, project.cursor, project.openRounds, project.stripeOffsets);
+  const stripeText = stripe && [
+    stripe.color,
+    stripe.round && `${stripe.round}/${stripe.rounds}`,
+  ].filter(Boolean).join(" · ");
 
   const round = step.rounds?.[cursor.roundInCycle];
   const side = round?.side ?? step.side;
@@ -114,6 +126,19 @@ export default function SchrittScreen() {
       {!project.done && step.kind === "rounds" && (
         <div className="flex">
           <Tile label="Runde" value={`${cursor.roundInStep + 1}/${step.count}`} color="bg-rose" />
+        </div>
+      )}
+
+      {stripe && (
+        <div className="flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-white px-4 shadow-sm">
+          <span className="text-lg">
+            Farbe: <span className="font-semibold">{stripeText}</span>
+          </span>
+          {stripe.round && (
+            <button className="h-14 shrink-0 text-lg text-tanne" onClick={() => setStripeOpen(true)}>
+              Ändern
+            </button>
+          )}
         </div>
       )}
 
@@ -209,12 +234,34 @@ export default function SchrittScreen() {
 
       </div>
 
+      {stripeOpen && stripe && (
+        <Sheet label="Streifen korrigieren" cancel="Fertig" onClose={() => setStripeOpen(false)}>
+          <SheetGroup>
+            <p className="p-4 text-center text-lg font-semibold" role="status">
+              {stripeText}
+            </p>
+            <button
+              className={sheetRow}
+              onClick={() => act((id) => shiftStripe(id, sectionIndex, run, -1))}
+            >
+              Eine Runde zurück
+            </button>
+            <button className={sheetRow} onClick={() => act((id) => shiftStripe(id, sectionIndex, run, 1))}>
+              Eine Runde vor
+            </button>
+          </SheetGroup>
+        </Sheet>
+      )}
+
       {menuOpen && (
         <Sheet label="Menü" onClose={() => setMenuOpen(false)}>
           <SheetGroup>
             <Link to={`/projekt/${project.id}/ueberblick`} className={sheetRow}>
               Überblick
             </Link>
+          </SheetGroup>
+          <SheetGroup>
+            <WakeLockSwitch />
           </SheetGroup>
           {!project.done && (
             <SheetGroup>

@@ -81,6 +81,24 @@ details[open] > summary::after {
   .sheet {
     animation: sheet-up 200ms ease-out;
   }
+  .slide-forward {
+    animation: slide-forward 220ms ease-out;
+  }
+  .slide-back {
+    animation: slide-back 220ms ease-out;
+  }
+}
+@keyframes slide-forward {
+  from {
+    transform: translateX(30%);
+    opacity: 0;
+  }
+}
+@keyframes slide-back {
+  from {
+    transform: translateX(-30%);
+    opacity: 0;
+  }
 }
 @keyframes sheet-up {
   from {

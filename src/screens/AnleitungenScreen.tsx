@@ -11,7 +11,9 @@ export default function AnleitungenScreen() {
 
   return (
     <Screen title="Anleitungen" back>
-      {patterns.length === 0 && <p className="text-lg">Du hast noch keine Anleitung.</p>}
+      {patterns.length === 0 && <p className="text-lg">
+          Du hast noch keine Anleitung. Lass dein PDF von Claude umwandeln und füge den Text hier ein.
+        </p>}
       <ul className="space-y-3">
         {patterns.map((pattern) => {
           const count = projects.filter((p) => p.patternId === pattern.id).length;

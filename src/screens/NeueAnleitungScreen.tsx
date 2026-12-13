@@ -1,28 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { card, primary, Screen, secondary } from "../components/ui";
+import { copy } from "../logic/clipboard";
 import { importPattern } from "../logic/import";
 import type { CheckResult } from "../logic/validate";
 import type { Pattern } from "../schema";
 import { trySave, useStore } from "../store";
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
-
-/** Zwischenablage mit Ersatzweg, weil sie über http (Test im WLAN) fehlt. */
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = text;
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    area.remove();
-    return ok;
-  }
-}
 
 export default function NeueAnleitungScreen() {
   const navigate = useNavigate();

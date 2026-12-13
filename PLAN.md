@@ -45,7 +45,9 @@ Eine mobile Web-App (iPhone, als Homescreen-App), die Strickanleitungen interakt
 13. Alles offline nutzbar.
 14. **Sicherung:** Alle Anleitungen und Projekte als Text exportieren und wieder importieren (Phase 5). Weil alles nur auf dem Gerät liegt, ist das Pflicht.
 
-**Soll (Phase 5):** Streifen-Anzeige als Hinweis (manuell korrigierbar), Bilder an Schritten.
+**Soll (Phase 5):** Streifen-Anzeige als Hinweis (manuell korrigierbar).
+
+**Zurückgestellt:** Bilder an Schritten. Das Format hat dafür kein Feld, und Claude kann Bilder aus einem PDF nicht zuverlässig als Text mitliefern. Vorher muss entschieden werden, woher die Bilder kommen.
 
 **Bewusst nicht dabei:** Stoppuhr/Zeiterfassung, Notizen, +5-Taste, Antippen-zum-Erklären von Abkürzungen, Dark Mode, Accounts, Cloud-Sync, Garnverwaltung, Community. Nicht ungefragt nachrüsten.
 
@@ -55,7 +57,7 @@ Eine mobile Web-App (iPhone, als Homescreen-App), die Strickanleitungen interakt
 |---|---|
 | Grundlage | Vite + React + TypeScript |
 | Styling | Tailwind CSS |
-| Animation | Framer Motion, kurz (150–250 ms), `prefers-reduced-motion` respektieren |
+| Animation | Reines CSS, kurz (150–250 ms), `prefers-reduced-motion` respektieren. Die Wischgeste animiert Safari selbst |
 | Anleitungen | JSON-Text nach `docs/claude-projekt-anweisung.md`, gespeichert im Gerätespeicher (`localStorage` reicht, einige MB) |
 | Prüfung | Zod-Schema `src/schema.ts`, Wert-Parser für Zahlenreihen wie `84 (88) 88 (96)` |
 | Nutzerstand | Store mit Persistenz (zum Beispiel zustand persist), Schlüssel mit Versionsnummer |
@@ -93,11 +95,13 @@ Navigation unten, zwei Reiter: **Projekte** und **Zähler**.
 5. **Überblick:** Titel, Kurzbeschreibung, Maße der gewählten Größe, Material in Gramm, Maschenprobe, Nadeln, Vorab-Hinweise (aufklappbar).
 6. **Schrittansicht** (Herzstück):
    - Oben: zurück, Anleitungstitel, Menü (Überblick, zu Abschnitt springen, Projekt zurücksetzen).
-   - Abschnittsname, Fortschrittsbalken mit Prozent, kleiner Schalter „Bildschirm anlassen“.
+   - Abschnittsname, Fortschrittsbalken mit Prozent. Der Schalter „Bildschirm anlassen“ steht im Menü, damit auf kleinen iPhones Platz für die Anweisung bleibt.
+   - Bei Streifen: eine Zeile „Farbe: Hauptfarbe · 1/3“ mit „Ändern“ (eine Runde vor/zurück).
    - Falls Zyklus: zwei Kacheln „Runde im Zyklus“ und „Zyklus“, dazu der Hinweis Hin-/Rückreihe, wenn vorhanden.
    - Große Anweisungskarte, Text mindestens 22 px, scrollbar mit sichtbarem Verlauf am unteren Rand (lange Reihen dürfen nie einfach unter der Leiste verschwinden).
    - Prüfpunkt als dezente Zeile („Prüfpunkt: 112 M“).
    - Feste Leiste unten: `−` (rückgängig), Hauptbutton, `+` (nur bei Schritten mit Zähler). Hauptbutton heißt „Runde geschafft“, „Reihe geschafft“ oder „Weiter“, je nach Schritt.
+   Die **Sicherung** (eigene Seite, Zugang unten bei den Projekten) enthält Anleitungen, Projekte und Zähler: teilen oder kopieren, zum Wiederherstellen einfügen und prüfen. Wiederherstellen ergänzt und überschreibt Gleiches (Rückfrage mit „Achtung“), es löscht nichts. Von Anleitungen bleibt die neuere Fassung.
 7. **Zähler:** Liste von Zählern mit Namen und Stand. Knopf „Neuer Zähler“ legt sofort einen an („Zähler 1“) und öffnet ihn. Mehrere laufen parallel, alles lokal, kein Bezug zu Anleitungen.
    - Zählerseite (eine pro Zähler, ohne Reiterleiste): große Zahl, großes `+1`, kleines `−1`, „Rückgängig“ (auch nach dem Zurücksetzen), „Zurücksetzen“. Mit Ziel: „von 40“, Balken und „Ziel erreicht“.
    - „Ändern“ oben rechts: eigene Seite für Name und optionales Ziel, wird beim Tippen gespeichert.
@@ -167,7 +171,7 @@ Jede Phase ist ein Review-Häppchen. Danach jeweils: `npm run validate && npm te
 
 **Phase 4: Manuelle Zähler.** Reiter „Zähler“. Fertig, wenn Anlegen, Zählen, Rückgängig, Zurücksetzen und Neustart ohne Datenverlust funktionieren.
 
-**Phase 5: Feinschliff.** Sicherung (Export/Import als Text), Streifen-Anzeige, Wake-Lock-Schalter (auf dem iPhone testen, Verhalten kann je nach iOS-Version abweichen), Bilder an Schritten, Übergangsanimationen, Leerzustände, Fehlerseite. Fertig, wenn Caro die App eine Stunde echt benutzt hat und die Rückmeldung eingearbeitet ist.
+**Phase 5: Feinschliff.** Sicherung (Export/Import als Text), Streifen-Anzeige, Wake-Lock-Schalter (auf dem iPhone testen, Verhalten kann je nach iOS-Version abweichen), Übergangsanimationen, Leerzustände, Fehlerseite. Fertig, wenn Caro die App eine Stunde echt benutzt hat und die Rückmeldung eingearbeitet ist.
 
 **Phase 6: Veröffentlichen.** GitHub-Repo anlegen (öffentlich), vor dem ersten Push prüfen, dass nichts aus `local/`, keine PDFs und keine echten Anleitungstexte im Repo sind (`git ls-files` durchsehen). Deployment auf GitHub Pages per Actions-Workflow, Vite-`base` und PWA-Pfade passend. Jeden manuellen Schritt für Fidel nummeriert und in einfachen Worten erklären. Danach Installation auf Caros Handy (Adresse in Safari öffnen, Teilen, „Zum Home-Bildschirm“, im Flugmodus testen). Außerdem Caros Claude-Projekt einrichten lassen: eigenes Konto, Projekt anlegen, Anweisung einfügen, `beispiel-anleitung.json` hochladen. Fertig, wenn eine echte PDF von Caros Handy aus bis in die App gelangt ist.
 

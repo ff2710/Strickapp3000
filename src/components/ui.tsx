@@ -22,11 +22,17 @@ export function ProgressBar({ percent }: { percent: number }) {
   );
 }
 
+/** Merkt, dass der Knopf (nicht die Wischgeste) zurückgeht. Nur dann animiert die App selbst. */
+export const backByButton = { current: false };
+
 /** Der einzige Zurück-Knopf. Der Verlauf folgt der Seitenstruktur, also genügt „eins zurück“. */
 function BackButton() {
   const navigate = useNavigate();
   return (
-    <button className="-ml-2 flex h-14 items-center gap-1 px-2 text-lg text-tanne" onClick={() => navigate(-1)}>
+    <button className="-ml-2 flex h-14 items-center gap-1 px-2 text-lg text-tanne" onClick={() => {
+      backByButton.current = true;
+      navigate(-1);
+    }}>
       <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
         <path d="M10 2 2 10l8 8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>

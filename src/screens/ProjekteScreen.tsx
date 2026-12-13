@@ -114,6 +114,9 @@ export default function ProjekteScreen() {
       <Link to="/anleitungen" className={secondary}>
         Anleitungen
       </Link>
+      <Link to="/sicherung" className="flex min-h-14 items-center justify-center text-lg text-tanne">
+        Sicherung
+      </Link>
 
       {deleting && (
         <ConfirmDelete

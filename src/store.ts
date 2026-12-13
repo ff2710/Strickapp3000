@@ -1,6 +1,8 @@
 // Alles liegt nur auf diesem Gerät (localStorage).
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Data } from "./logic/backup";
+import { sectionKey, stepKey } from "./logic/stripes";
 import { changeValue, nextName, undoValue, type Counter } from "./logic/counter";
 import { isUnstarted } from "./logic/navigation";
 import { advance, cursorAt, leaveStep, locate, planSteps, sectionStart, type Cursor } from "./logic/progress";
@@ -16,6 +18,10 @@ export interface Project {
   cursor: Cursor;
   history: Cursor[];
   done: boolean;
+  /** Gestrickte Runden verlassener „bis X cm“-Schritte, für die Streifen-Anzeige. */
+  openRounds?: Record<string, number>;
+  /** Handkorrektur der Streifen-Anzeige je Abschnittsdurchgang. */
+  stripeOffsets?: Record<string, number>;
 }
 
 const HISTORY_LIMIT = 200;
@@ -35,6 +41,9 @@ interface State {
   removePattern: (patternId: string) => void;
   createProject: (pattern: Pattern, size: string) => string;
   removeProject: (projectId: string) => void;
+  /** Verschiebt die Streifen-Anzeige um delta Runden. */
+  shiftStripe: (projectId: string, sectionIndex: number, run: number, delta: number) => void;
+  restore: (data: Data) => void;
   /** Größe (oder Anleitung) eines Projekts ändern. Geht nur, solange nichts gestrickt ist. */
   configureProject: (projectId: string, pattern: Pattern, size: string) => void;
   completeUnit: (projectId: string) => void;
@@ -82,8 +91,15 @@ function move(state: Pick<State, "patterns" | "projects">, projectId: string, st
       // Ist das Projekt fertig, ist nur noch Rückgängig möglich (nicht aber ein Sprung).
       const next = project.done ? undefined : step(plan, current);
       if (next === undefined) return project;
+      // Beim Verlassen eines „bis X cm“-Schritts die gestrickten Runden merken.
+      const openRounds =
+        plan[locate(plan, current).index].step.kind === "openEnded" &&
+        (next?.stepId !== current.stepId || next.run !== current.run)
+          ? { ...project.openRounds, [stepKey(current.stepId, current.run)]: current.roundInStep }
+          : project.openRounds;
       return {
         ...project,
+        openRounds,
         patternContentVersion: pattern.contentVersion,
         updatedAt: new Date().toISOString(),
         cursor: next ?? current,
@@ -157,6 +173,18 @@ export const useStore = create<State>()(
       removeProject: (projectId) =>
         set((state) => ({ projects: state.projects.filter((p) => p.id !== projectId) })),
 
+      shiftStripe: (projectId, sectionIndex, run, delta) =>
+        set((state) => ({
+          projects: state.projects.map((project) => {
+            if (project.id !== projectId) return project;
+            const key = sectionKey(sectionIndex, run);
+            const offsets = project.stripeOffsets ?? {};
+            return { ...project, stripeOffsets: { ...offsets, [key]: (offsets[key] ?? 0) + delta } };
+          }),
+        })),
+
+      restore: (data) => set(data),
+
       configureProject: (projectId, pattern, size) =>
         set((state) => ({
           projects: state.projects.map((project) => {
@@ -168,6 +196,8 @@ export const useStore = create<State>()(
               size,
               updatedAt: new Date().toISOString(),
               cursor: cursorAt(planSteps(pattern, size)[0]),
+              openRounds: undefined,
+              stripeOffsets: undefined,
             };
           }),
         })),
