@@ -25,6 +25,7 @@ interface State {
   savePattern: (pattern: Pattern) => void;
   removePattern: (patternId: string) => void;
   createProject: (pattern: Pattern, size: string) => string;
+  removeProject: (projectId: string) => void;
   /** Größe (oder Anleitung) eines Projekts ändern. Geht nur, solange nichts gestrickt ist. */
   configureProject: (projectId: string, pattern: Pattern, size: string) => void;
   completeUnit: (projectId: string) => void;
@@ -115,6 +116,9 @@ export const useStore = create<State>()(
         set((state) => ({ projects: [...state.projects, project] }));
         return id;
       },
+
+      removeProject: (projectId) =>
+        set((state) => ({ projects: state.projects.filter((p) => p.id !== projectId) })),
 
       configureProject: (projectId, pattern, size) =>
         set((state) => ({

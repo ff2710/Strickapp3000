@@ -7,6 +7,21 @@ export const primary = `${base} bg-tanne text-creme`;
 export const secondary = `${base} border-2 border-tanne/30 text-tanne`;
 export const card = "rounded-2xl bg-white p-4 shadow-sm";
 
+export function ProgressBar({ percent }: { percent: number }) {
+  return (
+    <div
+      className="mt-1 h-3 overflow-hidden rounded-full bg-tanne/15"
+      role="progressbar"
+      aria-label="Fortschritt"
+      aria-valuenow={percent}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
+      <div className="h-full bg-tanne transition-[width] duration-200" style={{ width: `${percent}%` }} />
+    </div>
+  );
+}
+
 /** Der einzige Zurück-Knopf. Der Verlauf folgt der Seitenstruktur, also genügt „eins zurück“. */
 function BackButton() {
   const navigate = useNavigate();

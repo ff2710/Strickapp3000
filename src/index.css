@@ -87,3 +87,11 @@ details[open] > summary::after {
     transform: translateY(100%);
   }
 }
+
+/* Wischzeilen ohne sichtbaren Balken. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

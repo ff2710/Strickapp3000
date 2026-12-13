@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { NotFound, primary, secondary, Sheet, SheetGroup, sheetRow, TopBar } from "../components/ui";
+import { NotFound, primary, ProgressBar, secondary, Sheet, SheetGroup, sheetRow, TopBar } from "../components/ui";
 import { useDraft } from "../draft";
 import { isUnstarted } from "../logic/navigation";
 import { checkBefore, locate, percent, planSteps, reminders } from "../logic/progress";
@@ -92,16 +92,7 @@ export default function SchrittScreen() {
           </span>
           <span className="tabular-nums">{done} %</span>
         </div>
-        <div
-          className="mt-1 h-3 overflow-hidden rounded-full bg-tanne/15"
-          role="progressbar"
-          aria-label="Fortschritt"
-          aria-valuenow={done}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="h-full bg-tanne transition-[width] duration-200" style={{ width: `${done}%` }} />
-        </div>
+        <ProgressBar percent={done} />
       </div>
 
       {!project.done && step.kind === "cycle" && (

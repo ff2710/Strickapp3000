@@ -81,7 +81,12 @@ Die Datei `docs/claude-projekt-anweisung.md` ist die **einzige** Beschreibung de
 
 Navigation unten, zwei Reiter: **Projekte** und **Zähler**.
 
-1. **Projekte:** Liste der laufenden Projekte (Titel, Größe, Fortschritt in %), Knopf „Neues Projekt“, kleiner Zugang zu „Anleitungen“.
+1. **Projekte:** Ziel: in einem Blick sehen, wo Caro steht, und mit einem Tipp weiterstricken.
+   - Oben groß das zuletzt benutzte Projekt: Titel, Größe, „zuletzt gestrickt“, aktuelle Stelle (Abschnitt, Runde/Zyklus), Fortschrittsbalken mit Prozent, „Weiterstricken“.
+   - Darunter „Weitere Projekte“ (nach letzter Benutzung sortiert) und „Fertig“, kompakter.
+   - **Löschen:** Projekt nach links wischen, „Löschen“ antippen, dann Rückfrage mit „Achtung“: Projekt und gesamter Fortschritt sind unwiderruflich weg, die Anleitung bleibt. Ein kurzer Satz unter der Liste erklärt die Geste.
+   - Knopf „Neues Projekt“, Zugang zu „Anleitungen“.
+   - Bewusst nicht: Fotos, Statistiken, Suche, Filter, Umbenennen.
 2. **Anleitungen:** Liste der gespeicherten Anleitungen, Knopf „Neue Anleitung“ (Einfügen), pro Anleitung „Entfernen“ (mit Rückfrage).
 3. **Neue Anleitung:** großes Textfeld, Knopf „Prüfen und speichern“. Toleranter Import: umgebende Code-Zäune (```) sowie Text vor und nach dem JSON werden ignoriert. Erfolg: „Frankie Sweater, 10 Größen, 4 Abschnitte“ mit Knopf „Speichern“. Fehler: kurze deutsche Meldung mit Ort („Schritt y-raglan, Feld repeat: 9 Werte gefunden, 10 erwartet“) und Knopf „Meldung kopieren“. Gibt es die Anleitung schon (gleiche `id`), fragt die App „Ersetzen?“. Projekte dazu behalten ihren Stand über die Schritt-IDs.
 4. **Neues Projekt:** Anleitung wählen, Überblick, Größenwahl (Karten mit Auswahlkreis), Start.
