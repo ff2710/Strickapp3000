@@ -1,7 +1,7 @@
 // Alles liegt nur auf diesem Gerät (localStorage).
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { advance, cursorAt, locate, planSteps, type Cursor } from "./logic/progress";
+import { advance, cursorAt, leaveStep, locate, planSteps, sectionStart, type Cursor } from "./logic/progress";
 import type { Pattern } from "./schema";
 
 export interface Project {
@@ -25,6 +25,8 @@ interface State {
   removePattern: (patternId: string) => void;
   createProject: (pattern: Pattern, size: string) => string;
   completeUnit: (projectId: string) => void;
+  finishStep: (projectId: string) => void;
+  jumpToSection: (projectId: string, sectionIndex: number, run: number) => void;
   undo: (projectId: string) => void;
 }
 
@@ -42,6 +44,34 @@ export function trySave(change: () => void): boolean {
     }
     return false;
   }
+}
+
+type Mover = (plan: ReturnType<typeof planSteps>, current: Cursor) => Cursor | null | undefined;
+
+/**
+ * Setzt den Cursor eines Projekts weiter und merkt den alten Stand zum Rückgängigmachen.
+ * null von move = Anleitung fertig, undefined = nichts tun.
+ */
+function move(state: Pick<State, "patterns" | "projects">, projectId: string, step: Mover) {
+  return {
+    projects: state.projects.map((project) => {
+      const pattern = state.patterns.find((p) => p.id === project.patternId);
+      if (project.id !== projectId || !pattern) return project;
+      const plan = planSteps(pattern, project.size);
+      const current = locate(plan, project.cursor).cursor;
+      // Ist das Projekt fertig, ist nur noch Rückgängig möglich (nicht aber ein Sprung).
+      const next = project.done ? undefined : step(plan, current);
+      if (next === undefined) return project;
+      return {
+        ...project,
+        patternContentVersion: pattern.contentVersion,
+        updatedAt: new Date().toISOString(),
+        cursor: next ?? current,
+        history: [...project.history, current].slice(-HISTORY_LIMIT),
+        done: next === null,
+      };
+    }),
+  };
 }
 
 export const useStore = create<State>()(
@@ -83,24 +113,14 @@ export const useStore = create<State>()(
         return id;
       },
 
-      completeUnit: (projectId) =>
-        set((state) => ({
-          projects: state.projects.map((project) => {
-            const pattern = state.patterns.find((p) => p.id === project.patternId);
-            if (project.id !== projectId || project.done || !pattern) return project;
-            const plan = planSteps(pattern, project.size);
-            const current = locate(plan, project.cursor).cursor;
-            const next = advance(plan, current);
-            return {
-              ...project,
-              patternContentVersion: pattern.contentVersion,
-              updatedAt: new Date().toISOString(),
-              cursor: next ?? current,
-              history: [...project.history, current].slice(-HISTORY_LIMIT),
-              done: next === null,
-            };
-          }),
-        })),
+      completeUnit: (projectId) => set((state) => move(state, projectId, advance)),
+
+      finishStep: (projectId) => set((state) => move(state, projectId, leaveStep)),
+
+      jumpToSection: (projectId, sectionIndex, run) =>
+        set((state) =>
+          move(state, projectId, (plan) => sectionStart(plan, sectionIndex, run) ?? undefined),
+        ),
 
       undo: (projectId) =>
         set((state) => ({

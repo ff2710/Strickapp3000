@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { NotFound, primary, secondary } from "../components/ui";
-import { locate, percent, planSteps } from "../logic/progress";
+import { checkBefore, locate, percent, planSteps, reminders } from "../logic/progress";
 import { trySave, useStore } from "../store";
 import { useProject } from "./ProjektScreens";
 
@@ -21,6 +21,9 @@ export default function SchrittScreen() {
   const found = useProject();
   const completeUnit = useStore((s) => s.completeUnit);
   const undo = useStore((s) => s.undo);
+  const finishStep = useStore((s) => s.finishStep);
+  const jumpToSection = useStore((s) => s.jumpToSection);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [saveError, setSaveError] = useState(false);
   if (!found) return <NotFound />;
 
@@ -35,7 +38,7 @@ export default function SchrittScreen() {
   const side = round?.side ?? step.side;
   const buttonLabel = side
     ? "Reihe geschafft"
-    : step.kind === "rounds" || step.kind === "cycle"
+    : step.kind === "rounds" || step.kind === "cycle" || step.kind === "openEnded"
       ? "Runde geschafft"
       : "Weiter";
 
@@ -50,6 +53,18 @@ export default function SchrittScreen() {
 
   const act = (change: (id: string) => void) => setSaveError(!trySave(() => change(project.id)));
 
+  const check = project.done ? plan.at(-1)?.step.check : checkBefore(plan, index, cursor, project.history.at(-1));
+  const hints = step.kind === "openEnded" ? reminders(step, cursor.roundInStep + 1) : [];
+
+  // Jeder Abschnitt (bei times: jeder Durchgang) einmal, in Strickreihenfolge.
+  const jumps = plan
+    .filter((p, i) => plan.findIndex((q) => q.sectionIndex === p.sectionIndex && q.run === p.run) === i)
+    .map(({ sectionIndex: si, run: r }) => ({
+      si,
+      r,
+      label: pattern.sections[si].timesLabels?.[r] ?? pattern.sections[si].title,
+    }));
+
   return (
     <main className="mx-auto flex h-full max-w-md flex-col gap-3 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
       <header className="flex items-center gap-2">
@@ -57,9 +72,9 @@ export default function SchrittScreen() {
           ‹ Zurück
         </Link>
         <h1 className="min-w-0 flex-1 truncate text-center font-semibold">{pattern.title}</h1>
-        <Link to="ueberblick" relative="path" className="flex min-h-14 items-center pl-2 text-lg text-tanne">
-          Überblick
-        </Link>
+        <button className="flex min-h-14 items-center pl-2 text-lg text-tanne" onClick={() => setMenuOpen(true)}>
+          Menü
+        </button>
       </header>
 
       <div>
@@ -91,6 +106,12 @@ export default function SchrittScreen() {
           <Tile label="Zyklus" value={`${cursor.cycleIndex + 1}/${step.repeat}`} color="bg-himmel" />
         </div>
       )}
+      {!project.done && step.kind === "openEnded" && (
+        <div className="flex gap-3">
+          <Tile label="Runde" value={String(cursor.roundInStep + 1)} color="bg-rose" />
+          {step.untilCm! > 0 && <Tile label="Ziel" value={`${step.untilCm} cm`} color="bg-himmel" />}
+        </div>
+      )}
       {!project.done && step.kind === "rounds" && (
         <div className="flex">
           <Tile label="Runde" value={`${cursor.roundInStep + 1}/${step.count}`} color="bg-rose" />
@@ -101,7 +122,10 @@ export default function SchrittScreen() {
       <div className="flex min-h-0 flex-1 flex-col" key={`${index}-${cursor.cycleIndex}-${cursor.roundInCycle}`}>
         <article className="min-h-0 overflow-y-auto rounded-2xl bg-white px-4 pt-4 shadow-sm">
           {project.done ? (
-            <p className={instruction}>Geschafft! Du hast alle Schritte erledigt.</p>
+            <div className="space-y-3 pb-2 text-center">
+              <p className="text-4xl font-bold text-tanne">Geschafft!</p>
+              <p className={instruction}>Du bist mit „{pattern.title}“ in Größe {project.size} fertig.</p>
+            </div>
           ) : (
             <div className="space-y-3">
               {step.title && <h2 className="text-lg font-semibold">{step.title}</h2>}
@@ -135,10 +159,33 @@ export default function SchrittScreen() {
         </article>
       </div>
 
+      {hints.map((hint) => (
+        <p
+          key={hint.text}
+          className={`rounded-2xl px-4 py-2 text-[1.375rem] ${hint.due ? "bg-tanne font-semibold text-creme" : "text-tinte/70"}`}
+          role={hint.due ? "status" : undefined}
+        >
+          {hint.due ? "Jetzt: " : "Als Nächstes: "}
+          {hint.text}
+        </p>
+      ))}
+
+      {check && (
+        <p className="text-lg text-tinte/70">
+          Prüfpunkt: {check.stitches} M{check.text ? `. ${check.text}` : ""}
+        </p>
+      )}
+
       {saveError && (
         <p className="text-lg text-red-800" role="alert">
           Speichern hat nicht geklappt. Vielleicht ist der Speicher voll.
         </p>
+      )}
+
+      {!project.done && step.kind === "openEnded" && (
+        <button className={secondary} onClick={() => act(finishStep)}>
+          Länge erreicht
+        </button>
       )}
 
       <div className="flex gap-3">
@@ -160,6 +207,37 @@ export default function SchrittScreen() {
           </button>
         )}
       </div>
+
+      {menuOpen && (
+        <div className="fixed inset-0 z-10 flex items-end bg-tinte/40" onClick={() => setMenuOpen(false)}>
+          <div
+            className="mx-auto max-h-[85%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-3xl bg-creme p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+            role="dialog"
+            aria-label="Menü"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Link to="ueberblick" relative="path" className={secondary}>
+              Überblick
+            </Link>
+            {!project.done && <p className="pt-2 font-semibold">Zu Abschnitt springen</p>}
+            {!project.done && jumps.map(({ si, r, label }) => (
+              <button
+                key={`${si}-${r}`}
+                className={secondary}
+                onClick={() => {
+                  act((id) => jumpToSection(id, si, r));
+                  setMenuOpen(false);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+            <button className={primary} onClick={() => setMenuOpen(false)}>
+              Schließen
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
