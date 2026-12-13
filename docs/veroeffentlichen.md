@@ -21,20 +21,13 @@ sed '1,/^---$/d' docs/claude-projekt-anweisung.md | pbcopy
 
 **Später:** Ändert sich das Format der Anleitungen, muss der Text bei „Anweisungen“ und die Beispieldatei dort ersetzt werden.
 
-## B. Vor dem ersten Hochladen entscheiden
+## B. Was öffentlich wird (entschieden am 13.12.2026)
 
-Das Repo wird öffentlich, samt der ganzen bisherigen Versionsgeschichte. Darin stehen:
-
-- die Vornamen **Caro** und **Fidel** (Pläne, Kommentare, vier Fehlermeldungen der App),
-- deine E-Mail-Adresse als Autor jedes Commits (lässt sich vor dem ersten Push durch die `noreply`-Adresse von GitHub ersetzen),
-- der Name deines GitHub-Kontos, auch als Teil der App-Adresse,
-- der Name der echten Testanleitung, einige Zahlen daraus und eine Zahlenreihe (kein Anleitungstext).
-
-Ist das nicht in Ordnung, sag es **vor** dem ersten Push. Danach lässt es sich nicht zuverlässig zurückholen.
+Das Repo ist öffentlich, samt der ganzen Versionsgeschichte. Darin stehen die Vornamen Caro und Fidel, die E-Mail-Adresse der Commits, der Name der echten Testanleitung und einige Zahlen daraus. Fidel hat dem zugestimmt. **Anleitungstexte, PDFs und `local/` bleiben weiterhin draußen.**
 
 ## C. Auf GitHub veröffentlichen
 
-Auf diesem Mac sind zwei GitHub-Konten angemeldet. Entscheide vorher, welches die App bekommen soll, und melde dich im Browser mit genau diesem an. Am besten eines ohne andere eigene Webseiten auf `github.io`, denn die könnten den Speicher der App mitlesen.
+Die App kommt auf das Konto **ff2710**. Melde dich im Browser mit genau diesem an. Ihre Adresse wird dann `https://ff2710.github.io/Strickapp3000/`.
 
 1. Auf github.com ein neues Repository **Strickapp3000** anlegen: **Public**, ohne README, ohne .gitignore, ohne Lizenz.
 2. Im neuen Repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
