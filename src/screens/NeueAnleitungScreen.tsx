@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { card, primary, Screen, secondary } from "../components/ui";
 import { importPattern } from "../logic/import";
 import type { CheckResult } from "../logic/validate";
@@ -26,7 +26,6 @@ async function copy(text: string) {
 
 export default function NeueAnleitungScreen() {
   const navigate = useNavigate();
-  const openedDirectly = useLocation().key === "default";
   const patterns = useStore((s) => s.patterns);
   const projects = useStore((s) => s.projects);
   const savePattern = useStore((s) => s.savePattern);
@@ -65,9 +64,8 @@ export default function NeueAnleitungScreen() {
 
   const save = () => {
     if (!trySave(() => savePattern(pattern!))) return setSaveError(true);
-    // Zurück dorthin, wo Caro herkam, damit "Zurück" nicht im Kreis führt.
-    if (openedDirectly) navigate("/anleitungen", { replace: true });
-    else navigate(-1);
+    // Eine Seite zurück, damit "Zurück" nicht im Kreis führt.
+    navigate(-1);
   };
 
   const errorText =

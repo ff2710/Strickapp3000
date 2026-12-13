@@ -1,7 +1,5 @@
+import { Screen } from "../components/ui";
+
 export default function ZaehlerScreen() {
-  return (
-    <div className="p-4">
-      <h1 className="text-2xl font-semibold">Zähler</h1>
-    </div>
-  );
+  return <Screen title="Zähler">{null}</Screen>;
 }

@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { NotFound, primary, secondary } from "../components/ui";
+import { NotFound, primary, secondary, Sheet, SheetGroup, sheetRow, TopBar } from "../components/ui";
+import { useDraft } from "../draft";
+import { isUnstarted } from "../logic/navigation";
 import { checkBefore, locate, percent, planSteps, reminders } from "../logic/progress";
 import { trySave, useStore } from "../store";
 import { useProject } from "./ProjektScreens";
@@ -25,6 +27,12 @@ export default function SchrittScreen() {
   const jumpToSection = useStore((s) => s.jumpToSection);
   const [menuOpen, setMenuOpen] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const adopt = useDraft((s) => s.adopt);
+  // Solange nichts gestrickt ist, gehört dieses Projekt zur Größenwahl darunter.
+  const draft = found && isUnstarted(found.project) ? found.project : null;
+  useEffect(() => {
+    if (draft) adopt(draft);
+  }, [draft?.id, draft?.size]);
   if (!found) return <NotFound />;
 
   const { project, pattern } = found;
@@ -66,17 +74,17 @@ export default function SchrittScreen() {
     }));
 
   return (
-    <main className="mx-auto flex h-full max-w-md flex-col gap-3 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
-      <header className="flex items-center gap-2">
-        <Link to="/" className="flex min-h-14 items-center pr-2 text-lg text-tanne">
-          ‹ Zurück
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-center font-semibold">{pattern.title}</h1>
-        <button className="flex min-h-14 items-center pl-2 text-lg text-tanne" onClick={() => setMenuOpen(true)}>
-          Menü
-        </button>
-      </header>
-
+    <main className="flex h-full flex-col">
+      <TopBar
+        back
+        title={pattern.title}
+        right={
+          <button className="-mr-2 flex h-14 items-center px-2 text-lg text-tanne" onClick={() => setMenuOpen(true)}>
+            Menü
+          </button>
+        }
+      />
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col gap-3 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)]">
       <div>
         <div className="flex justify-between gap-3">
           <span className="font-semibold">
@@ -120,7 +128,7 @@ export default function SchrittScreen() {
 
       {/* key: jeder neue Schritt beginnt oben */}
       <div className="flex min-h-0 flex-1 flex-col" key={`${index}-${cursor.cycleIndex}-${cursor.roundInCycle}`}>
-        <article className="min-h-0 overflow-y-auto rounded-2xl bg-white px-4 pt-4 shadow-sm">
+        <article className="min-h-0 overflow-y-auto overscroll-contain rounded-2xl bg-white px-4 pt-4 shadow-sm">
           {project.done ? (
             <div className="space-y-3 pb-2 text-center">
               <p className="text-4xl font-bold text-tanne">Geschafft!</p>
@@ -208,35 +216,33 @@ export default function SchrittScreen() {
         )}
       </div>
 
+      </div>
+
       {menuOpen && (
-        <div className="fixed inset-0 z-10 flex items-end bg-tinte/40" onClick={() => setMenuOpen(false)}>
-          <div
-            className="mx-auto max-h-[85%] w-full max-w-md space-y-2 overflow-y-auto rounded-t-3xl bg-creme p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
-            role="dialog"
-            aria-label="Menü"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <Link to="ueberblick" relative="path" className={secondary}>
+        <Sheet label="Menü" onClose={() => setMenuOpen(false)}>
+          <SheetGroup>
+            <Link to={`/projekt/${project.id}/ueberblick`} className={sheetRow}>
               Überblick
             </Link>
-            {!project.done && <p className="pt-2 font-semibold">Zu Abschnitt springen</p>}
-            {!project.done && jumps.map(({ si, r, label }) => (
-              <button
-                key={`${si}-${r}`}
-                className={secondary}
-                onClick={() => {
-                  act((id) => jumpToSection(id, si, r));
-                  setMenuOpen(false);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-            <button className={primary} onClick={() => setMenuOpen(false)}>
-              Schließen
-            </button>
-          </div>
-        </div>
+          </SheetGroup>
+          {!project.done && (
+            <SheetGroup>
+              <p className="p-3 text-center text-base text-tinte/60">Zu Abschnitt springen</p>
+              {jumps.map(({ si, r, label }) => (
+                <button
+                  key={`${si}-${r}`}
+                  className={sheetRow}
+                  onClick={() => {
+                    act((id) => jumpToSection(id, si, r));
+                    setMenuOpen(false);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </SheetGroup>
+          )}
+        </Sheet>
       )}
     </main>
   );

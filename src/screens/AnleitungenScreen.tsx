@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { card, primary, Screen, secondary } from "../components/ui";
+import { card, primary, Screen, Sheet, SheetGroup, sheetRow } from "../components/ui";
 import { useStore } from "../store";
 
 export default function AnleitungenScreen() {
@@ -19,24 +19,22 @@ export default function AnleitungenScreen() {
             <li key={pattern.id} className={`${card} space-y-2`}>
               <h2 className="text-xl font-semibold">{pattern.title}</h2>
               {pattern.designer && <p className="text-tinte/60">{pattern.designer}</p>}
-              {asking === pattern.id ? (
-                <>
-                  <p className="text-lg">
-                    Wirklich entfernen?
-                    {count === 1 && " Dein Projekt dazu und sein Stand werden auch gelöscht."}
-                    {count > 1 && ` Deine ${count} Projekte dazu und ihr Stand werden auch gelöscht.`}
-                  </p>
-                  <button className={primary} onClick={() => setAsking(null)}>
-                    Behalten
-                  </button>
-                  <button className={secondary} onClick={() => removePattern(pattern.id)}>
-                    Ja, entfernen
-                  </button>
-                </>
-              ) : (
-                <button className="min-h-14 text-lg text-tinte/60" onClick={() => setAsking(pattern.id)}>
-                  Entfernen
-                </button>
+              <button className="min-h-14 text-lg text-red-700" onClick={() => setAsking(pattern.id)}>
+                Entfernen
+              </button>
+              {asking === pattern.id && (
+                <Sheet label="Anleitung entfernen" onClose={() => setAsking(null)}>
+                  <SheetGroup>
+                    <p className="p-4 text-center text-lg">
+                      „{pattern.title}“ wirklich entfernen?
+                      {count === 1 && " Dein Projekt dazu und sein Stand werden auch gelöscht."}
+                      {count > 1 && ` Deine ${count} Projekte dazu und ihr Stand werden auch gelöscht.`}
+                    </p>
+                    <button className={`${sheetRow} text-red-700`} onClick={() => removePattern(pattern.id)}>
+                      Entfernen
+                    </button>
+                  </SheetGroup>
+                </Sheet>
               )}
             </li>
           );

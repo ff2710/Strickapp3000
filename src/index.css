@@ -8,13 +8,82 @@
   --color-himmel: #dde8ee;
 }
 
+/* Die Seite selbst scrollt und federt nicht, nur der Inhalt darin. */
 html,
-body,
-#root {
+body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
 }
 
 body {
   background-color: var(--color-creme);
   color: var(--color-tinte);
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Kein Zoom durch Doppeltipp. */
+* {
+  touch-action: manipulation;
+}
+
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+a {
+  -webkit-user-drag: none;
+}
+
+/* Gedrückter Zustand. */
+a:active,
+button:not(:disabled):active,
+label:active,
+summary:active {
+  opacity: 0.6;
+}
+
+/* Aufklappen mit Winkel statt Browser-Dreieck. */
+summary {
+  list-style: none;
+  justify-content: space-between;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+details[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet {
+    animation: sheet-up 200ms ease-out;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
 }

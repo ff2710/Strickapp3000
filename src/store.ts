@@ -1,6 +1,7 @@
 // Alles liegt nur auf diesem Gerät (localStorage).
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { isUnstarted } from "./logic/navigation";
 import { advance, cursorAt, leaveStep, locate, planSteps, sectionStart, type Cursor } from "./logic/progress";
 import type { Pattern } from "./schema";
 
@@ -24,6 +25,8 @@ interface State {
   savePattern: (pattern: Pattern) => void;
   removePattern: (patternId: string) => void;
   createProject: (pattern: Pattern, size: string) => string;
+  /** Größe (oder Anleitung) eines Projekts ändern. Geht nur, solange nichts gestrickt ist. */
+  configureProject: (projectId: string, pattern: Pattern, size: string) => void;
   completeUnit: (projectId: string) => void;
   finishStep: (projectId: string) => void;
   jumpToSection: (projectId: string, sectionIndex: number, run: number) => void;
@@ -112,6 +115,21 @@ export const useStore = create<State>()(
         set((state) => ({ projects: [...state.projects, project] }));
         return id;
       },
+
+      configureProject: (projectId, pattern, size) =>
+        set((state) => ({
+          projects: state.projects.map((project) => {
+            if (project.id !== projectId || !isUnstarted(project)) return project;
+            return {
+              ...project,
+              patternId: pattern.id,
+              patternContentVersion: pattern.contentVersion,
+              size,
+              updatedAt: new Date().toISOString(),
+              cursor: cursorAt(planSteps(pattern, size)[0]),
+            };
+          }),
+        })),
 
       completeUnit: (projectId) => set((state) => move(state, projectId, advance)),
 

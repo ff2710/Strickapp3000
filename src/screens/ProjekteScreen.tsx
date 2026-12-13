@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import { card, primary, Screen, secondary } from "../components/ui";
+import { useDraft } from "../draft";
 import { percent, planSteps } from "../logic/progress";
 import { useStore } from "../store";
 
 export default function ProjekteScreen() {
   const projects = useStore((s) => s.projects);
   const patterns = useStore((s) => s.patterns);
+  const resetDraft = useDraft((s) => s.reset);
 
   return (
     <Screen title="Projekte">
@@ -17,7 +19,7 @@ export default function ProjekteScreen() {
           const done = percent(planSteps(pattern, project.size), project.cursor, project.done);
           return (
           <li key={project.id}>
-            <Link to={`/projekt/${project.id}`} className={`${card} block min-h-14`}>
+            <Link to={`/projekt/${project.id}`} className={`${card} block min-h-14`} onClick={resetDraft}>
               <span className="block text-xl font-semibold">
                 {pattern.title}
               </span>
@@ -29,7 +31,7 @@ export default function ProjekteScreen() {
           );
         })}
       </ul>
-      <Link to="/neu" className={primary}>
+      <Link to="/neu" className={primary} onClick={resetDraft}>
         Neues Projekt
       </Link>
       <Link to="/anleitungen" className={secondary}>

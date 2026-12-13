@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Overview from "../components/Overview";
 import { card, NotFound, primary, Screen } from "../components/ui";
+import { useDraft } from "../draft";
+import { reusable } from "../logic/navigation";
 import { valueForSize } from "../logic/values";
 import { trySave, useStore } from "../store";
 
@@ -18,7 +20,7 @@ export function AnleitungWaehlen() {
       {patterns.length === 0 ? (
         <>
           <p className="text-lg">Dafür brauchst du zuerst eine Anleitung.</p>
-          <Link to="/anleitungen/neu" className={primary}>
+          <Link to="/neu/text-einfuegen" className={primary}>
             Neue Anleitung
           </Link>
         </>
@@ -56,15 +58,27 @@ export function NeuUeberblick() {
 export function Groessenwahl() {
   const pattern = usePattern();
   const createProject = useStore((s) => s.createProject);
+  const configureProject = useStore((s) => s.configureProject);
+  const projects = useStore((s) => s.projects);
   const navigate = useNavigate();
-  const [size, setSize] = useState<string | null>(null);
+  const { projectId, createdId, sizes: chosen, chooseSize, adopt, created } = useDraft();
   const [saveError, setSaveError] = useState(false);
   if (!pattern) return <NotFound />;
 
+  const size = pattern.sizes.find((option) => option === chosen[pattern.id]);
+
   const start = () => {
-    let id = "";
-    if (!trySave(() => (id = createProject(pattern, size!)))) return setSaveError(true);
-    navigate(`/projekt/${id}`, { replace: true });
+    // Kommt Caro von der Schrittansicht zurück, wird dasselbe Projekt geändert.
+    const draft = reusable(projects, { projectId, createdId }, pattern.id);
+    let id = draft?.id ?? "";
+    const save = () => {
+      if (draft) configureProject(draft.id, pattern, size!);
+      else id = createProject(pattern, size!);
+    };
+    if (!trySave(save)) return setSaveError(true);
+    adopt({ id, patternId: pattern.id, size: size! });
+    if (!draft) created(id);
+    navigate(`/projekt/${id}`);
   };
 
   const { measurements, fit } = pattern.overview;
@@ -75,7 +89,22 @@ export function Groessenwahl() {
     });
 
   return (
-    <Screen title="Deine Größe" back>
+    <Screen
+      title="Deine Größe"
+      back
+      footer={
+        <>
+          {saveError && (
+            <p className="mb-2 text-lg text-red-800" role="alert">
+              Speichern hat nicht geklappt. Vielleicht ist der Speicher voll.
+            </p>
+          )}
+          <button className={primary} disabled={!size} onClick={start}>
+            Projekt starten
+          </button>
+        </>
+      }
+    >
       <fieldset className="space-y-3">
         <legend className="sr-only">Größe</legend>
         {pattern.sizes.map((option) => (
@@ -90,7 +119,7 @@ export function Groessenwahl() {
               name="size"
               className="size-6 shrink-0 accent-tanne"
               checked={size === option}
-              onChange={() => setSize(option)}
+              onChange={() => chooseSize(pattern.id, option)}
             />
             <span>
               <span className="block text-2xl font-bold">{option}</span>
@@ -103,16 +132,6 @@ export function Groessenwahl() {
           </label>
         ))}
       </fieldset>
-      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-creme py-3">
-        {saveError && (
-          <p className="mb-2 text-lg text-red-800" role="alert">
-            Speichern hat nicht geklappt. Vielleicht ist der Speicher voll.
-          </p>
-        )}
-        <button className={primary} disabled={!size} onClick={start}>
-          Projekt starten
-        </button>
-      </div>
     </Screen>
   );
 }

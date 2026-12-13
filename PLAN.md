@@ -97,6 +97,25 @@ Navigation unten, zwei Reiter: **Projekte** und **Zähler**.
 
 **Gestaltung:** Ruhig, warm, viel Platz, eine Akzentfarbe für die Hauptaktion. Vorschlag: warmes Cremeweiß, dunkle Tintenfarbe, Tannengrün als Akzent, die beiden Zyklus-Kacheln in zwei sanften Pastelltönen. Ausdrücklich nicht das Burgund/Orange von LooseLoop übernehmen, die App soll kein Klon sein. Rundliche Überschriftenschrift, gut lesbare Textschrift, beide lokal eingebunden. Bedienelemente mindestens 56 px hoch. Mobile first, getestet bei 390 px Breite. Vor dem Gestalten die Skill `frontend-design` lesen, falls verfügbar.
 
+## 5a. App-Gefühl (gilt für alle Phasen)
+
+Die App soll sich wie eine iPhone-App anfühlen, nicht wie eine Webseite. Jede neue Seite und jedes neue Bedienelement hält sich daran.
+
+**Zurück**
+- Eine gemeinsame Komponente (`TopBar`), auf jeder Unterseite an derselben Stelle, gleich groß, gleich beschriftet („Zurück“). Die zwei Reiter-Startseiten haben keinen Zurück-Knopf.
+- Zurück folgt der Seitenstruktur (`src/logic/navigation.ts`), nicht dem zufälligen Weg. Die Wischgeste vom Rand führt zum selben Ziel wie der Knopf, ohne Schleifen. Eine neue Seite wird dort eingeordnet.
+- Neues Projekt: Anleitung → Überblick → Größe → Schrittansicht. Jeder Schritt lässt sich zurückgehen, die Auswahl bleibt erhalten.
+- Ist im Projekt noch nichts gestrickt, führt Zurück aus der Schrittansicht zur Größenwahl (Größe vorausgewählt). Erneutes Bestätigen ändert dieses Projekt, es entsteht kein zweites.
+- Sobald gestrickt wurde, führt Zurück zu den Projekten und die Größe bleibt fest. „Gestrickt“ heißt: Es gibt etwas rückgängig zu machen (auch ein Sprung im Menü).
+
+**Berührung**
+- Nichts ist markierbar außer in Textfeldern. Textfelder bleiben normal bedienbar (markieren, einsetzen).
+- Kein Zoom durch Doppeltipp, kein grauer Tipp-Schatten, dafür ein sichtbarer gedrückter Zustand.
+
+**iPhone-Verhalten**
+- Menüs und Rückfragen kommen als Blatt von unten (`Sheet`), Löschen in Rot, „Abbrechen“ getrennt darunter. Keine Browser-Dialoge (`alert`, `confirm`, `prompt`).
+- Safe Areas beachten. Die Seite selbst federt und scrollt nicht, gescrollt wird nur der Inhalt. Beim Zurückgehen steht die Liste wieder an derselben Stelle.
+
 ## 6. Schrittarten und Format
 
 Siehe `docs/claude-projekt-anweisung.md`: Schrittarten (`instruction`, `rounds`, `cycle`, `openEnded`), Werteformate (ein Wert, Zahlenreihe aus dem PDF, Tabelle nach Größe), Platzhalter, `check`, Abschnitte mit `times`, `stripe`, `open`. Bei Widerspruch gilt die Beispieldatei `docs/beispiel-anleitung.json`, außer es ist ein Fehler in der Datei.
@@ -118,7 +137,7 @@ Cursor  { sectionIndex, run, stepId, roundInStep, cycleIndex, roundInCycle }
 Counter { id, name, value, goal?, history[] }   (manuelle Zähler, eigener Bereich)
 ```
 
-- `size` wird beim Anlegen gesetzt und ändert sich nie. Wer eine andere Größe will, legt ein neues Projekt an.
+- `size` wird beim Anlegen gesetzt. Sie lässt sich nur ändern, solange nichts gestrickt ist (Abschnitt 5a). Danach ändert sie sich nie, wer eine andere Größe will, legt ein neues Projekt an.
 - `history` ist der Rückgängig-Speicher (die letzten etwa 200 Cursor-Stände).
 - Wird eine Anleitung ersetzt, behält das Projekt den Cursor über die `stepId`. Existiert sie nicht mehr, springt es an den Anfang des Abschnitts.
 - Fortschritt in Prozent: erledigte Einheiten durch alle Einheiten der gewählten Größe. Eine Einheit ist eine Instruktion, eine Runde einer `rounds`/`cycle`-Gruppe oder ein `openEnded`-Schritt (zählt als 1). Ausgeblendete Schritte zählen nicht.
@@ -135,6 +154,8 @@ Jede Phase ist ein Review-Häppchen. Danach jeweils: `npm run validate && npm te
 **Phase 2: Schrittansicht.** `instruction`, `rounds`, `cycle`, Fortschrittsbalken, Rückgängig, Speichern und Fortsetzen nach App-Neustart. Fertig, wenn Frankie in Größe XS von „Anschlag“ bis „Halsausschnitt fertig“ durchklickbar ist und der Raglan-Zyklus „1/2“ und „1/30“ anzeigt (Beispielanleitung entsprechend: „Streifen“ in Größe S zeigt Zyklus 1/4).
 
 **Phase 3: Rest der Schrittarten.** `openEnded` mit Erinnerungen, Prüfpunkte, Abschnitte mit `times`, Abschnittsmenü (springen), Abschluss-Bildschirm. Fertig, wenn Frankie komplett durchlaufbar ist, die Ärmel zweimal erscheinen und in Größe XXS am Ärmel „Abnahme in Runde 32 (1/3)“ angezeigt wird.
+
+**Zwischenrunde „App-Gefühl“ (vor Phase 4).** Die Regeln aus Abschnitt 5a umsetzen, ohne neue Funktionen. Fertig, wenn sie auf dem iPhone in Safari und als Homescreen-App stimmen.
 
 **Phase 4: Manuelle Zähler.** Reiter „Zähler“. Fertig, wenn Anlegen, Zählen, Rückgängig, Zurücksetzen und Neustart ohne Datenverlust funktionieren.
 
