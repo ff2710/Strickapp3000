@@ -2,9 +2,9 @@ import { valueForSize } from "../logic/values";
 import type { Pattern } from "../schema";
 import { card } from "./ui";
 
-function Details({ title, children }: { title: string; children: React.ReactNode }) {
+export function Details({ title, open, children }: { title: string; open?: boolean; children: React.ReactNode }) {
   return (
-    <details className={card}>
+    <details className={card} open={open}>
       <summary className="flex min-h-14 cursor-pointer items-center text-lg font-semibold">{title}</summary>
       <div className="space-y-3 pt-2">{children}</div>
     </details>

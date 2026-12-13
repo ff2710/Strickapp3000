@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Details } from "../components/Overview";
 import { card, primary, Screen, secondary } from "../components/ui";
 import { copy } from "../logic/clipboard";
 import { importPattern } from "../logic/import";
@@ -62,6 +63,18 @@ export default function NeueAnleitungScreen() {
 
   return (
     <Screen title="Neue Anleitung" back>
+      <Details title="So geht’s" open={patterns.length === 0}>
+        <ol className="list-decimal space-y-2 pl-6 text-lg">
+          <li>Öffne Claude und dort das Projekt „Anleitungen für Strickapp3000“.</li>
+          <li>Starte einen neuen Chat und lade dein PDF hoch.</li>
+          <li>Warte auf die Antwort und lies „Bitte prüfen“.</li>
+          <li>Tippe beim großen Textblock auf „Kopieren“.</li>
+          <li>Komm hierher zurück und tippe auf „Einfügen“. Fragt das iPhone nach, tippe auf „Einsetzen“.</li>
+          <li>Dann „Prüfen und speichern“, zum Schluss „Speichern“ (oder „Ersetzen“).</li>
+        </ol>
+        <p>Zeigt die App eine Meldung, tippe auf „Meldung kopieren“ und schick sie Claude in denselben Chat.</p>
+        <p>Fällt dir beim Stricken ein Fehler auf, schreib ihn Claude, zum Beispiel „Reihe 12, Größe M ist 84 statt 48“, und füge den neuen Text wieder hier ein.</p>
+      </Details>
       {navigator.clipboard?.readText !== undefined && (
         <button className={secondary} onClick={paste}>
           Einfügen

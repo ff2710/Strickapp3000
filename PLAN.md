@@ -88,7 +88,7 @@ Navigation unten, zwei Reiter: **Projekte** und **Zähler**.
    - Knopf „Neues Projekt“, Zugang zu „Anleitungen“.
    - Bewusst nicht: Fotos, Statistiken, Suche, Filter, Umbenennen.
 2. **Anleitungen:** Liste der gespeicherten Anleitungen, Knopf „Neue Anleitung“ (Einfügen), pro Anleitung „Entfernen“ (mit Rückfrage).
-3. **Neue Anleitung:** großes Textfeld, Knopf „Prüfen und speichern“. Toleranter Import: umgebende Code-Zäune (```) sowie Text vor und nach dem JSON werden ignoriert. Erfolg: „Frankie Sweater, 10 Größen, 4 Abschnitte“ mit Knopf „Speichern“. Fehler: kurze deutsche Meldung mit Ort („Schritt y-raglan, Feld repeat: 9 Werte gefunden, 10 erwartet“) und Knopf „Meldung kopieren“. Gibt es die Anleitung schon (gleiche `id`), fragt die App „Ersetzen?“. Projekte dazu behalten ihren Stand über die Schritt-IDs.
+3. **Neue Anleitung:** aufklappbar „So geht’s“ (PDF im Claude-Projekt umwandeln, kopieren, einfügen; offen, solange es keine Anleitung gibt), großes Textfeld, Knopf „Prüfen und speichern“. Toleranter Import: umgebende Code-Zäune (```) sowie Text vor und nach dem JSON werden ignoriert. Erfolg: „Frankie Sweater, 10 Größen, 4 Abschnitte“ mit Knopf „Speichern“. Fehler: kurze deutsche Meldung mit Ort („Schritt y-raglan, Feld repeat: 9 Werte gefunden, 10 erwartet“) und Knopf „Meldung kopieren“. Gibt es die Anleitung schon (gleiche `id`), fragt die App „Ersetzen?“. Projekte dazu behalten ihren Stand über die Schritt-IDs.
 4. **Neues Projekt:** Anleitung wählen, Überblick, Größenwahl (Karten mit Auswahlkreis), Start.
 5. **Überblick:** Titel, Kurzbeschreibung, Maße der gewählten Größe, Material in Gramm, Maschenprobe, Nadeln, Vorab-Hinweise (aufklappbar).
 6. **Schrittansicht** (Herzstück):

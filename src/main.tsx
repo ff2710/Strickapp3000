@@ -11,7 +11,7 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorPage>
-      <BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
     </ErrorPage>
