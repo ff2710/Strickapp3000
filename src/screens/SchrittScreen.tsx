@@ -189,7 +189,7 @@ export default function SchrittScreen() {
 
       <div className="flex gap-3">
         <button
-          className={`${secondary} w-20! shrink-0 text-3xl`}
+          className={`${secondary} w-20! shrink-0 text-3xl!`}
           aria-label="Rückgängig"
           disabled={project.history.length === 0}
           onClick={() => act(undo)}

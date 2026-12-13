@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SwipeToDelete, { closeSwipes } from "../components/SwipeToDelete";
-import { card, primary, ProgressBar, Screen, secondary, Sheet, SheetGroup, sheetRow } from "../components/ui";
+import { card, ConfirmDelete, primary, ProgressBar, Screen, secondary } from "../components/ui";
 import { useDraft } from "../draft";
 import { isUnstarted } from "../logic/navigation";
 import { lastActive, summarize } from "../logic/summary";
@@ -116,29 +116,22 @@ export default function ProjekteScreen() {
       </Link>
 
       {deleting && (
-        <Sheet label="Projekt löschen" onClose={cancel}>
-          <SheetGroup>
-            <div className="p-4 text-center text-lg">
-              <p className="font-semibold">Achtung</p>
-              <p>
-                Das Projekt „{deleting.pattern.title}“ in Größe {deleting.project.size} und damit dein ganzer
-                Fortschritt werden unwiderruflich gelöscht.
-              </p>
-              {/* Zwei Projekte können gleich heißen. Der Stand zeigt, welches gemeint ist. */}
-              <p className="mt-2 font-semibold">{status(deleting)}</p>
-              <p className="mt-2 text-tinte/60">Die Anleitung bleibt erhalten.</p>
-            </div>
-            <button
-              className={`${sheetRow} text-red-700`}
-              onClick={() => {
-                removeProject(deleting.project.id);
-                cancel();
-              }}
-            >
-              Projekt löschen
-            </button>
-          </SheetGroup>
-        </Sheet>
+        <ConfirmDelete
+          action="Projekt löschen"
+          onCancel={cancel}
+          onConfirm={() => {
+            removeProject(deleting.project.id);
+            cancel();
+          }}
+        >
+          <p>
+            Das Projekt „{deleting.pattern.title}“ in Größe {deleting.project.size} und damit dein ganzer
+            Fortschritt werden unwiderruflich gelöscht.
+          </p>
+          {/* Zwei Projekte können gleich heißen. Der Stand zeigt, welches gemeint ist. */}
+          <p className="font-semibold">{status(deleting)}</p>
+          <p className="text-tinte/60">Die Anleitung bleibt erhalten.</p>
+        </ConfirmDelete>
       )}
     </Screen>
   );

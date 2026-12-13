@@ -10,6 +10,7 @@ describe("chain", () => {
   it("hat für jede Seite die Seiten darüber", () => {
     expect(chain("/", [])).toEqual(["/"]);
     expect(chain("/zaehler", [])).toEqual(["/zaehler"]);
+    expect(chain("/zaehler/a/aendern", [])).toEqual(["/zaehler", "/zaehler/a", "/zaehler/a/aendern"]);
     expect(chain("/anleitungen/neu", [])).toEqual(["/", "/anleitungen", "/anleitungen/neu"]);
     expect(chain("/neu/muster/groesse/", [])).toEqual(["/", "/neu", "/neu/muster", "/neu/muster/groesse"]);
   });

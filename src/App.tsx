@@ -7,14 +7,14 @@ import { AnleitungWaehlen, Groessenwahl, NeuUeberblick } from "./screens/NeuesPr
 import ProjekteScreen from "./screens/ProjekteScreen";
 import { ProjektUeberblick } from "./screens/ProjektScreens";
 import SchrittScreen from "./screens/SchrittScreen";
-import ZaehlerScreen from "./screens/ZaehlerScreen";
+import ZaehlerScreen, { ZaehlerAendern, ZaehlerSeite } from "./screens/ZaehlerScreen";
 import { useStructuredHistory } from "./useStructuredHistory";
 
 export default function App() {
   const shown = useStructuredHistory();
   const navigationKind = useNavigationType();
   // Beim Stricken gehört der Platz unten den Zählknöpfen.
-  const knitting = matchPath("/projekt/:projectId", shown);
+  const knitting = matchPath("/projekt/:projectId", shown) || matchPath("/zaehler/:counterId", shown);
 
   return (
     <div className="flex h-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
@@ -31,6 +31,8 @@ export default function App() {
             <Route path="/projekt/:projectId" element={<SchrittScreen />} />
             <Route path="/projekt/:projectId/ueberblick" element={<ProjektUeberblick />} />
             <Route path="/zaehler" element={<ZaehlerScreen />} />
+            <Route path="/zaehler/:counterId" element={<ZaehlerSeite />} />
+            <Route path="/zaehler/:counterId/aendern" element={<ZaehlerAendern />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </NavigationKind.Provider>

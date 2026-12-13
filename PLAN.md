@@ -98,7 +98,10 @@ Navigation unten, zwei Reiter: **Projekte** und **Zähler**.
    - Große Anweisungskarte, Text mindestens 22 px, scrollbar mit sichtbarem Verlauf am unteren Rand (lange Reihen dürfen nie einfach unter der Leiste verschwinden).
    - Prüfpunkt als dezente Zeile („Prüfpunkt: 112 M“).
    - Feste Leiste unten: `−` (rückgängig), Hauptbutton, `+` (nur bei Schritten mit Zähler). Hauptbutton heißt „Runde geschafft“, „Reihe geschafft“ oder „Weiter“, je nach Schritt.
-7. **Zähler:** Liste von Zählern mit Namen. Jeder Zähler: große Zahl, großes `+1`, kleines `−1`, Zurücksetzen, optional Ziel, Rückgängig. Knopf „Neuer Zähler“. Mehrere laufen parallel, alles lokal, kein Bezug zu Anleitungen.
+7. **Zähler:** Liste von Zählern mit Namen und Stand. Knopf „Neuer Zähler“ legt sofort einen an („Zähler 1“) und öffnet ihn. Mehrere laufen parallel, alles lokal, kein Bezug zu Anleitungen.
+   - Zählerseite (eine pro Zähler, ohne Reiterleiste): große Zahl, großes `+1`, kleines `−1`, „Rückgängig“ (auch nach dem Zurücksetzen), „Zurücksetzen“. Mit Ziel: „von 40“, Balken und „Ziel erreicht“.
+   - „Ändern“ oben rechts: eigene Seite für Name und optionales Ziel, wird beim Tippen gespeichert.
+   - Löschen wie bei Projekten: in der Liste nach links wischen, Rückfrage mit „Achtung“.
 
 **Gestaltung:** Ruhig, warm, viel Platz, eine Akzentfarbe für die Hauptaktion. Vorschlag: warmes Cremeweiß, dunkle Tintenfarbe, Tannengrün als Akzent, die beiden Zyklus-Kacheln in zwei sanften Pastelltönen. Ausdrücklich nicht das Burgund/Orange von LooseLoop übernehmen, die App soll kein Klon sein. Rundliche Überschriftenschrift, gut lesbare Textschrift, beide lokal eingebunden. Bedienelemente mindestens 56 px hoch. Mobile first, getestet bei 390 px Breite. Vor dem Gestalten die Skill `frontend-design` lesen, falls verfügbar.
 

@@ -1,6 +1,7 @@
 // Alles liegt nur auf diesem Gerät (localStorage).
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { changeValue, nextName, undoValue, type Counter } from "./logic/counter";
 import { isUnstarted } from "./logic/navigation";
 import { advance, cursorAt, leaveStep, locate, planSteps, sectionStart, type Cursor } from "./logic/progress";
 import type { Pattern } from "./schema";
@@ -22,6 +23,14 @@ const HISTORY_LIMIT = 200;
 interface State {
   patterns: Pattern[];
   projects: Project[];
+  counters: Counter[];
+  addCounter: () => string;
+  editCounter: (counterId: string, changes: Partial<Pick<Counter, "name" | "goal">>) => void;
+  /** Zählt um delta weiter. 0 ist die Untergrenze. */
+  count: (counterId: string, delta: number) => void;
+  resetCounter: (counterId: string) => void;
+  undoCounter: (counterId: string) => void;
+  removeCounter: (counterId: string) => void;
   savePattern: (pattern: Pattern) => void;
   removePattern: (patternId: string) => void;
   createProject: (pattern: Pattern, size: string) => string;
@@ -36,19 +45,26 @@ interface State {
 
 /** Führt eine Änderung aus. Passt sie nicht in den Speicher, wird sie zurückgenommen. */
 export function trySave(change: () => void): boolean {
-  const { patterns, projects } = useStore.getState();
+  const { patterns, projects, counters } = useStore.getState();
   try {
     change();
     return true;
   } catch {
     try {
-      useStore.setState({ patterns, projects });
+      useStore.setState({ patterns, projects, counters });
     } catch {
       // Der alte Stand liegt noch im Speicher, nur das erneute Schreiben ging nicht.
     }
     return false;
   }
 }
+
+// Kein crypto.randomUUID: das fehlt beim Testen über http im WLAN.
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const change = (counters: Counter[], id: string, to: (counter: Counter) => Counter) => ({
+  counters: counters.map((counter) => (counter.id === id ? to(counter) : counter)),
+});
 
 type Mover = (plan: ReturnType<typeof planSteps>, current: Cursor) => Cursor | null | undefined;
 
@@ -80,9 +96,31 @@ function move(state: Pick<State, "patterns" | "projects">, projectId: string, st
 
 export const useStore = create<State>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       patterns: [],
       projects: [],
+      counters: [],
+
+      addCounter: () => {
+        const id = newId();
+        const counter: Counter = { id, name: nextName(get().counters), value: 0, history: [] };
+        set((state) => ({ counters: [...state.counters, counter] }));
+        return id;
+      },
+
+      editCounter: (counterId, changes) =>
+        set((state) => change(state.counters, counterId, (c) => ({ ...c, ...changes }))),
+
+      count: (counterId, delta) =>
+        set((state) => change(state.counters, counterId, (c) => changeValue(c, c.value + delta))),
+
+      resetCounter: (counterId) =>
+        set((state) => change(state.counters, counterId, (c) => changeValue(c, 0))),
+
+      undoCounter: (counterId) => set((state) => change(state.counters, counterId, undoValue)),
+
+      removeCounter: (counterId) =>
+        set((state) => ({ counters: state.counters.filter((c) => c.id !== counterId) })),
 
       savePattern: (pattern) =>
         set((state) => ({
@@ -98,8 +136,7 @@ export const useStore = create<State>()(
         })),
 
       createProject: (pattern, size) => {
-        // Kein crypto.randomUUID: das fehlt beim Testen über http im WLAN.
-        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const id = newId();
         const now = new Date().toISOString();
         const start = planSteps(pattern, size)[0];
         const project: Project = {

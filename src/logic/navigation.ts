@@ -35,8 +35,9 @@ function withParents(path: string): string[] {
 /** Alle Seiten von der Startseite bis zur gezeigten. „Zurück“ geht darin einen Schritt nach links. */
 export function chain(pathname: string, projects: ProjectLike[]): string[] {
   const path = pathname.replace(/(.)\/+$/, "$1");
-  if (path === "/zaehler") return [path]; // eigener Reiter, eigene Startseite
   const [area, id, sub] = path.split("/").filter(Boolean);
+  // Eigener Reiter, eigene Startseite: nicht unter „Projekte“.
+  if (area === "zaehler") return withParents(path).slice(1);
   if (area !== "projekt" || !id) return withParents(path);
 
   const project = projects.find((p) => p.id === id);

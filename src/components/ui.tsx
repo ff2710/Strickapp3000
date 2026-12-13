@@ -128,6 +128,33 @@ export function SheetGroup({ children }: { children: ReactNode }) {
   return <div className="divide-y divide-tinte/10 overflow-hidden rounded-2xl bg-white">{children}</div>;
 }
 
+/** Rückfrage vor dem Löschen. */
+export function ConfirmDelete({
+  action,
+  onConfirm,
+  onCancel,
+  children,
+}: {
+  action: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Sheet label={action} onClose={onCancel}>
+      <SheetGroup>
+        <div className="space-y-2 p-4 text-center text-lg">
+          <p className="font-semibold">Achtung</p>
+          {children}
+        </div>
+        <button className={`${sheetRow} text-red-700`} onClick={onConfirm}>
+          {action}
+        </button>
+      </SheetGroup>
+    </Sheet>
+  );
+}
+
 export function NotFound() {
   return (
     <Screen title="Nicht gefunden" back>
